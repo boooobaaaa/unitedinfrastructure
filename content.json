@@ -1,0 +1,83 @@
+{
+  "theme": {
+    "logoHeader": "assets/img/logo-header.png",
+    "logoLogin": "assets/img/logo-login.png",
+    "logoVerify": "assets/img/logo-verify.png",
+    "allianceLogo": "assets/img/alliance.png",
+    "allianceName": "",
+    "hero": "assets/img/login-background.jpg",
+    "verifyBar": "#1961e8",
+    "copyright": "©2026 United Airlines Roblox, Inc. All rights reserved."
+  },
+  "links": {
+    "takeoff": "https://boooobaaaa.github.io/takeoff/dashboard.html"
+  },
+  "ops": {
+    "asOf": "",
+    "period": "MTD",
+    "stats": {
+      "onTime": {
+        "value": "",
+        "note": ""
+      },
+      "delay": {
+        "value": "",
+        "note": ""
+      },
+      "route": {
+        "value": "",
+        "note": ""
+      },
+      "aircraft": {
+        "value": "",
+        "note": ""
+      },
+      "flights": {
+        "value": "",
+        "note": ""
+      }
+    }
+  },
+  "news": [
+    {
+      "id": "n1",
+      "title": "Welcome To Your New Staff Hub",
+      "date": "2027-01-01T17:00",
+      "image": "assets/news/welcome.jpg",
+      "alt": "Staff gathered in front of a United plane",
+      "body": "This is a starter post. Open the Console, go to News, and edit or delete it.\n\nEverything you publish there shows up here, newest first."
+    },
+    {
+      "id": "n2",
+      "title": "Sample Post: Edit Me In The Console",
+      "date": "2027-01-01T16:45",
+      "image": "",
+      "alt": "",
+      "body": "This is a sample post."
+    },
+    {
+      "id": "n3",
+      "title": "Sample Post: Add A Photo To This One",
+      "date": "2027-01-01T16:15",
+      "image": "",
+      "alt": "",
+      "body": "This is a sample post."
+    },
+    {
+      "id": "n4",
+      "title": "Sample Post: Delete Me",
+      "date": "2027-01-01T15:00",
+      "image": "",
+      "alt": "",
+      "body": "This is a sample post."
+    },
+    {
+      "id": "n5",
+      "title": "Sample Post: Older News Scrolls Here",
+      "date": "2026-12-31T12:00",
+      "image": "",
+      "alt": "",
+      "body": "This is a sample post."
+    }
+  ]
+}

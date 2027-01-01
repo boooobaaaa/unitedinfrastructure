@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Hub — Home</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/hub.css">
+</head>
+<body>
+<main><div class="wrap">
+  <div class="snap">
+    <div class="stripes" aria-hidden="true"></div>
+    <section aria-labelledby="h-me">
+      <div class="snap-hd"><h2 id="h-me">Personal Snapshot <span class="info" id="infoMe" tabindex="0" data-tip="Your own shifts and hours. Only you and the management team can see these."></span></h2></div>
+      <div class="cards" id="mine"></div>
+    </section>
+    <section aria-labelledby="h-op">
+      <div class="snap-hd"><h2 id="h-op">Operational Snapshot</h2>
+        <div class="slide-nav"><button id="opPrev" aria-label="Previous Stats"></button><button id="opNext" aria-label="More Stats"></button></div></div>
+      <div class="view"><div class="track" id="ops"></div></div>
+    </section>
+  </div>
+
+  <!-- Quick buttons: static for now -->
+  <div class="chips" id="chips">
+    <div class="chips-view"><div class="chips-row">
+      <div class="chip"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g id="arm"><path d="M14 14V1.500M14 5.500l-3-2.500M14 5.500l3-2.500M14 9.500l-3.500-2.500M14 9.500l3.500-2.500"/></g><use href="#arm" transform="rotate(60 14 14)"/><use href="#arm" transform="rotate(120 14 14)"/><use href="#arm" transform="rotate(180 14 14)"/><use href="#arm" transform="rotate(240 14 14)"/><use href="#arm" transform="rotate(300 14 14)"/></svg><span>Fantasy Flights</span></div>
+      <div class="chip"><svg viewBox="0 0 50 30" fill="currentColor" aria-hidden="true"><path d="m35 1 3.500 9.500 10.500-.5-8.500 6.500 4 10.500-9.500-6-8.500 6.500 2.500-10.500-8.500-6 10.500-.5z"/><path d="m3 15 15-4M1 22l15-4M9 28l10-3" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg><span>Starlink Tracker</span></div>
+      <div class="chip"><svg class="hundred" viewBox="0 0 70 24" fill="none" stroke="currentColor" stroke-width="7" aria-hidden="true"><path d="M4 0v24"/><rect x="15.500" y="3.500" width="20" height="17" rx="8.500"/><rect x="46.500" y="3.500" width="20" height="17" rx="8.500"/></svg><span>Years Of United</span></div>
+      <div class="chip"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M27 14c0-1.300-1.700-2-3.500-2h-6L10.500 1.500H7.800L11 12H5.500L3 8.800H1L2.300 14 1 19.200h2L5.500 16H11L7.800 26.500h2.700L17.500 16h6c1.800 0 3.500-.7 3.500-2z"/></svg><span>Our Next Phase Of Growth</span></div>
+      <div class="chip"><svg viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><path d="M20 12s-6.500-4-6.500-7.600C13.500 2.300 15 1 16.700 1c1.400 0 2.600.8 3.300 2 .7-1.200 1.900-2 3.300-2C25 1 26.500 2.300 26.500 4.400 26.500 8 20 12 20 12z"/><path d="M1 17h4.500v11H1zM7.500 18c3-2 6-2 8.500 0h5c2 0 2 3 0 3h-5v1h6l6-4c2-1 3.500 1 2 2.500L23 27c-1 .7-2 1-3 1H7.500z"/></svg><span>Log Your Hours Online</span></div>
+    </div></div>
+    <button class="chip-go" id="chipGo" aria-label="More Buttons"></button>
+  </div>
+
+  <section id="news" aria-label="News">
+    <button class="news-arrow" id="nUp" aria-label="Newer News"></button>
+    <div class="news-box"><div class="news-list" id="nList"></div><a class="news-img" id="nImg"></a></div>
+    <button class="news-arrow" id="nDown" aria-label="Older News"></button>
+    <div class="center"><a class="btn-o" id="allNews">View All United News</a></div>
+  </section>
+  <div class="empty" id="noNews" hidden>No News Yet</div>
+</div></main>
+<footer class="sand"><div class="wrap"><span id="copyright"></span><a class="btn-o sm" href="admin.html#news">Add More News</a></div></footer>
+<script src="assets/hub.js"></script>
+<script>
+Hub.start("home", content => {
+  const { $, esc, ICON, newsOf, fmtDate, postUrl, picture } = Hub;
+  $("#infoMe").innerHTML = ICON.infoFill;
+
+  /* ---------- snapshot cards ---------- */
+  const card = c => `<div class="card"><h3>${c.label}</h3>
+    <div class="sub">${esc(c.sub)}</div><div class="val ${String(c.val).length > 8 ? "long" : ""}">${esc(c.val || "—")}</div><div class="note">${esc(c.note || "")}</div></div>`;
+  const md = s => { const d = new Date(s); return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate(); };
+
+  function drawMine(s){
+    const has = k => s && s[k] !== "" && s[k] != null;
+    const sub = s && s.updated ? "As of " + md(s.updated) : "Not set yet";
+    const pct = has("shiftsDone") && s.shiftsAssigned > 0 ? Math.min(100, Math.round(s.shiftsDone / s.shiftsAssigned * 100)) + "%" : "";
+    $("#mine").innerHTML = card({ label:"Shifts Completed", sub, val:pct, note: pct ? `${s.shiftsDone} of ${s.shiftsAssigned} shifts` : "" })
+      + card({ label:"Hours Completed", sub, val: has("hours") ? String(s.hours) : "", note: has("hoursTarget") ? "Target: " + s.hoursTarget : "" });
+  }
+  drawMine(null);
+  if (Hub.session) Hub.api({ action:"me" }).then(j => j && j.ok && drawMine(j.stats)).catch(() => {});
+
+  const o = content.ops || {}, st = o.stats || {};
+  const sub = [o.period, o.asOf ? "as of " + md(o.asOf + "T12:00") : ""].filter(Boolean).join(" ") || "Not set yet";
+  const pct = v => v && !/%/.test(v) ? v + "%" : v;
+  const OPS = [["onTime","On-Time Percentage"],["delay","Delay Percentage"],["route","Most Used Route"],["aircraft","Most Used Aircraft"],["flights","Flights Completed"]];
+  $("#ops").innerHTML = OPS.map(([k, label]) => { const s = st[k] || {}; return card({ label, sub: o.asOf ? sub : "Not set yet", val: k === "onTime" || k === "delay" ? pct(s.value) : s.value, note: s.note }); }).join("");
+
+  /* ---------- operational slider ---------- */
+  const track = $("#ops"); let at = 0;
+  $("#opPrev").innerHTML = ICON.left; $("#opNext").innerHTML = ICON.right;
+  function slide(d){
+    const step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    const shown = Math.max(1, Math.round(track.parentNode.clientWidth / step)), max = OPS.length - shown;
+    at = Math.max(0, Math.min(max, at + d)); track.style.transform = `translateX(${-at * step}px)`;
+    $("#opPrev").disabled = at === 0; $("#opNext").disabled = at === max;
+    [...track.children].forEach((c, i) => c.inert = i < at || i >= at + shown);
+  }
+  $("#opPrev").onclick = () => slide(-1); $("#opNext").onclick = () => slide(1);
+  let x0 = null; track.ontouchstart = e => x0 = e.touches[0].clientX; track.ontouchend = e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) slide(dx < 0 ? 1 : -1); };
+  slide(0);
+
+  /* ---------- quick buttons row ---------- */
+  const chips = $("#chips"), cv = $(".chips-view"); $("#chipGo").innerHTML = ICON.right;
+  const chipState = () => { chips.classList.toggle("fits", cv.scrollWidth <= cv.clientWidth + 2); chips.classList.toggle("end", cv.scrollLeft + cv.clientWidth >= cv.scrollWidth - 4); };
+  $("#chipGo").onclick = () => cv.scrollTo({ left: chips.classList.contains("end") ? 0 : cv.scrollWidth, behavior:"smooth" });
+  cv.addEventListener("scroll", chipState, { passive:true }); chipState();
+  addEventListener("resize", () => { slide(0); chipState(); }); document.fonts.ready.then(() => { slide(0); chipState(); });
+
+  /* ---------- news ---------- */
+  const news = newsOf(content); let on = 0;
+  $("#allNews").href = Hub.href("news.html"); $("#nUp").innerHTML = ICON.up; $("#nDown").innerHTML = ICON.down;
+  if (!news.length){ $("#news").hidden = true; $("#noNews").hidden = false; return; }
+  function draw(){
+    const first = Math.max(0, Math.min(on, news.length - 4));
+    $("#nList").innerHTML = news.slice(first, first + 4).map((n, k) => { const i = first + k, t = esc(n.title);
+      return `<article class="ni ${i === on ? "on" : ""}" data-i="${i}"><h3>${i === on ? `<a href="${postUrl(n)}">${t}</a>` : `<button>${t}</button>`}</h3><time>${fmtDate(n.date)}</time>
+        <button class="bm ${Hub.favs().includes(n.id) ? "saved" : ""}" data-fav="${esc(n.id)}" aria-label="Save To Favorites" aria-pressed="${Hub.favs().includes(n.id)}">${ICON.mark}</button></article>`; }).join("");
+    const a = $("#nImg"); a.href = postUrl(news[on]); a.setAttribute("aria-label", news[on].title);
+    if (a.dataset.id !== news[on].id){ a.dataset.id = news[on].id; a.innerHTML = picture(news[on]); }
+    $("#nUp").disabled = on === 0; $("#nDown").disabled = on === news.length - 1;
+  }
+  $("#nList").onclick = e => { const f = e.target.closest("[data-fav]"); if (f){ Hub.toggleFav(f.dataset.fav); draw(); return; }
+    const r = e.target.closest(".ni"); if (r && !r.classList.contains("on")){ on = +r.dataset.i; draw(); } };
+  $("#nUp").onclick = () => { if (on > 0){ on--; draw(); } }; $("#nDown").onclick = () => { if (on < news.length - 1){ on++; draw(); } };
+  draw();
+});
+</script>
+</body>
+</html>

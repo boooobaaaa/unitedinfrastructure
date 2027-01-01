@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Hub — News</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/hub.css">
+</head>
+<body>
+<main><div class="wrap page" id="out"></div></main>
+<footer class="sand"><div class="wrap"><span id="copyright"></span><a class="btn-o sm" href="admin.html#news">Add More News</a></div></footer>
+<script src="assets/hub.js"></script>
+<script>
+Hub.start("news", content => {
+  const { $, esc, newsOf, fmtDate, postUrl, picture, href } = Hub, news = newsOf(content);
+  const id = new URLSearchParams(location.search).get("id"), n = id && news.find(x => x.id === id);
+  if (n){
+    document.title = "Staff Hub — " + n.title;
+    $("#out").innerHTML = `<article class="art"><a class="back" href="${href("news.html")}">All News</a><h1>${esc(n.title)}</h1><time>${fmtDate(n.date)}</time>
+      ${n.image ? `<div class="im">${picture(n)}</div>` : "<br><br>"}${String(n.body || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</article>`;
+  } else {
+    $("#out").innerHTML = `<h1>${id ? "That Post Isn't Here Anymore" : "News"}</h1>` + (news.length ? `<div class="grid">${news.map(x => `<a class="nc" href="${postUrl(x)}"><div class="im">${picture(x)}</div><h3>${esc(x.title)}</h3><time>${fmtDate(x.date)}</time></a>`).join("")}</div>` : `<div class="empty">No News Yet</div>`);
+  }
+});
+</script>
+</body>
+</html>

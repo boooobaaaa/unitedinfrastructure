@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Staff Hub — Verify</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<style>
+  @font-face{ font-family:"Neue Plak"; font-weight:400; src:url("assets/fonts/NeuePlak-Regular.woff2") format("woff2"); font-display:swap; }
+  @font-face{ font-family:"Neue Plak"; font-weight:600; src:url("assets/fonts/NeuePlak-SemiBold.woff2") format("woff2"); font-display:swap; }
+  @font-face{ font-family:"Neue Plak"; font-weight:700; src:url("assets/fonts/NeuePlak-Bold.woff2") format("woff2"); font-display:swap; }
+
+  :root{
+    --top:#1961e8;        /* top bar of the card */
+    --accent:#1961e8;
+    --accent-hover:#1450c2;
+    --page:#e8eaed;
+    --ink:#2b3036;
+    --muted:#5f6670;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:"Neue Plak",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--page); color:var(--ink);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .card{
+    width:100%; max-width:440px; background:#fff; border-radius:6px;
+    box-shadow:0 1px 3px rgba(0,0,0,.14); overflow:hidden; padding:0 50px 38px;
+  }
+  .card-top{ height:8px; background:var(--top); margin:0 -50px 40px; }
+
+  .mark{ width:50px; height:50px; margin-bottom:26px; }
+  .mark svg{ width:100%; height:100%; display:block; }
+
+  h1{ font-size:26px; font-weight:700; margin-bottom:12px; }
+  .lead{ font-size:16px; line-height:1.5; color:var(--muted); margin-bottom:28px; }
+
+  .btn{
+    width:100%; height:54px; border:none; border-radius:5px; cursor:pointer;
+    background:var(--accent); color:#fff; font-family:inherit; font-size:16px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; gap:10px; transition:background .15s, transform .05s;
+  }
+  .btn:hover{ background:var(--accent-hover); }
+  .btn:active{ transform:translateY(1px); }
+  .btn[disabled]{ opacity:.6; cursor:progress; }
+  .btn svg{ width:20px; height:20px; }
+
+  .alt{ text-align:center; margin-top:20px; }
+  .alt a{ color:var(--accent); font-size:16px; text-decoration:none; }
+  .alt a:hover{ text-decoration:underline; }
+
+  .status{ margin-top:16px; font-size:14px; line-height:1.5; color:var(--accent); min-height:16px; text-align:center; }
+
+  .foot{ display:flex; justify-content:space-between; align-items:center; margin-top:38px; }
+  .foot a{ color:var(--ink); font-size:14px; text-decoration:underline; text-underline-offset:2px; }
+  .foot .secured{ color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="card-top"></div>
+
+    <div class="mark" aria-hidden="true">
+      <img src="assets/img/logo-verify.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block;">
+    </div>
+
+    <h1>Verify it's you</h1>
+    <p class="lead">Confirm your identity with the Roblox account linked to your staff profile.</p>
+
+    <button class="btn" id="continueBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/>
+        <rect x="9.3" y="9.3" width="5.4" height="5.4" rx="1" fill="#1961e8"/>
+      </svg>
+      Continue with Roblox
+    </button>
+
+    <div class="alt"><a href="index.html" id="backLink">Other options</a></div>
+    <div class="status" id="status" role="status"></div>
+
+    <div class="foot">
+      <a href="#" id="needHelp">Need help?</a>
+      <span class="secured">Secured by Takeoff</span>
+    </div>
+  </main>
+
+<script>
+const CONFIG = {
+  apiBase: "https://mhnzmjprbktbijjrwfnj.supabase.co/functions/v1",
+  loginUrl: "index.html",
+  idleMs: 5 * 60 * 1000,
+};
+
+const robloxUrl = sessionStorage.getItem("hub_roblox_url");
+if (CONFIG.apiBase && !robloxUrl){ location.replace(CONFIG.loginUrl); }
+
+const btn = document.getElementById("continueBtn");
+const status = document.getElementById("status");
+
+/* admin-managed logo + bar colour from content.json (or a pending preview) */
+(function(){
+  function apply(d){
+    if (!d || !d.theme) return;
+    if (d.theme.verifyBar) document.querySelector(".card-top").style.background = d.theme.verifyBar;
+    const lg = d.theme.logoVerify || d.theme.logo;
+    if (lg){ const m = document.querySelector(".mark"); if(m) m.innerHTML = `<img src="${lg}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;">`; }
+  }
+  const prev = new URLSearchParams(location.search).get("preview");
+  if (prev && localStorage.getItem("hub_preview")){ try{ apply(JSON.parse(localStorage.getItem("hub_preview"))); return; }catch(e){} }
+  fetch("content.json", {cache:"no-store"}).then(r => r.json()).then(apply).catch(()=>{});
+})();
+
+btn.addEventListener("click", () => {
+  btn.disabled = true;
+  if (!CONFIG.apiBase){
+    status.textContent = "Demo: this opens the Roblox authorize screen, then returns once your UserID matches StaffCodes.";
+    btn.disabled = false;
+    return;
+  }
+  location.href = robloxUrl || CONFIG.loginUrl;
+});
+
+document.getElementById("needHelp").addEventListener("click", e => e.preventDefault());
+
+let idle;
+function resetIdle(){ clearTimeout(idle); idle = setTimeout(() => location.replace(CONFIG.loginUrl + "?state=expired"), CONFIG.idleMs); }
+["mousemove","mousedown","keydown","scroll","touchstart"].forEach(e => window.addEventListener(e, resetIdle, {passive:true}));
+resetIdle();
+</script>
+</body>
+</html>
