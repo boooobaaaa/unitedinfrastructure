@@ -28,6 +28,9 @@ The Roblox, Firebase and `APP_SECRET` secrets from the LMS are reused. Don't cha
    `https://mhnzmjprbktbijjrwfnj.supabase.co/functions/v1/hub`
 3. Save.
 
+### While Roblox Reviews It
+Add a secret `HUB_SKIP_ROBLOX` with your StaffCodes username (several: separate with commas). Those people log in with just their password. **Delete the secret once Roblox approves the redirect.**
+
 ## 5. Connect The Console
 1. On GitHub, create a fine-grained token for just this repo with **Contents: Read and write**.
 2. Open `admin.html` on your site. The password starts out the same as the LMS console.

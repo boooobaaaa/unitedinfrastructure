@@ -10,6 +10,8 @@
 // Separate from the LMS "auth" and "progress" functions, which stay untouched.
 // StaffCodes is only ever READ. Staff stats live in Firestore: hubStaff/{uid}.
 // Deploy with "Verify JWT" turned OFF. New secrets: HUB_FRONTEND_URL, HUB_REPO.
+// Temporary, optional: HUB_SKIP_ROBLOX = usernames (comma separated) that may log in
+// with just their password while Roblox reviews the redirect. Delete it afterwards.
 // ============================================================
 const env = (k: string) => Deno.env.get(k) || "";
 const SUPABASE_URL = env("SUPABASE_URL");
@@ -20,6 +22,7 @@ const APP_SECRET    = env("APP_SECRET");               // same one as the LMS, s
 const REDIRECT_URI  = `${SUPABASE_URL}/functions/v1/hub`;
 const SITE          = env("HUB_FRONTEND_URL").replace(/\/+$/, "");
 const REPO          = env("HUB_REPO").trim();          // "owner/repo"; whoever can push there can edit stats
+const SKIP_ROBLOX   = env("HUB_SKIP_ROBLOX").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const PROJECT_ID    = env("FIREBASE_PROJECT_ID");
 const CLIENT_EMAIL  = env("FIREBASE_CLIENT_EMAIL");
 const PRIVATE_KEY   = env("FIREBASE_PRIVATE_KEY");
@@ -42,17 +45,25 @@ function unb64(s: string): string {
   s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
   return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
 }
-const hmacKey = () => crypto.subtle.importKey("raw", enc.encode(APP_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-async function hmac(data: string): Promise<string> {
-  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(), enc.encode(data))));
+const hmacKey = (k: string) => crypto.subtle.importKey("raw", enc.encode(k), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+async function hmac(data: string, k = APP_SECRET): Promise<string> {
+  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(k), enc.encode(data))));
 }
-async function seal(obj: unknown): Promise<string> {
-  const p = b64url(enc.encode(JSON.stringify(obj))); return `${p}.${await hmac(p)}`;
+async function seal(obj: unknown, k = APP_SECRET): Promise<string> {
+  const p = b64url(enc.encode(JSON.stringify(obj))); return `${p}.${await hmac(p, k)}`;
+}
+// Password-only sessions use their own key, so the LMS never accepts one.
+const SKIP_KEY = APP_SECRET + ":hub-password-only";
+// deno-lint-ignore no-explicit-any
+async function openSession(token: string): Promise<any | null> {
+  const s = await open(token); if (s) return s;
+  const t = await open(token, SKIP_KEY);
+  return t && t.pwOnly && SKIP_ROBLOX.includes(String(t.un).toLowerCase()) ? t : null;   // ends as soon as the secret is removed
 }
 // deno-lint-ignore no-explicit-any
-async function open(token: string): Promise<any | null> {
+async function open(token: string, k = APP_SECRET): Promise<any | null> {
   const [p, sig] = String(token || "").split(".");
-  if (!p || !sig || (await hmac(p)) !== sig) return null;
+  if (!p || !sig || (await hmac(p, k)) !== sig) return null;
   try { return JSON.parse(unb64(p)); } catch { return null; }
 }
 
@@ -64,6 +75,10 @@ async function login(username: unknown, password: unknown): Promise<Response> {
     .then((r) => r.json()).catch(() => []);
   const row = Array.isArray(rows) ? rows[0] : null;
   if (!row || String(row.Password) !== String(password)) return json({ error: "Invalid username or password." }, 401);
+
+  if (SKIP_ROBLOX.includes(String(row.Username).toLowerCase())) {
+    return json({ session: await seal({ uid: String(row.UserID), un: row.Username, nick: row.Username, pwOnly: 1, exp: Date.now() + 1000 * 60 * 60 * 8 }, SKIP_KEY) });
+  }
 
   const a = new URL("https://apis.roblox.com/oauth/v1/authorize");
   a.searchParams.set("client_id", CLIENT_ID);
@@ -158,7 +173,7 @@ Deno.serve(async (req) => {
     if (b.action === "login") return await login(b.username, b.password);
 
     if (b.action === "me") {
-      const s = await open(b.session);
+      const s = await openSession(b.session);
       if (!s || !/^\d{1,20}$/.test(String(s.uid)) || Date.now() > s.exp) return json({ ok: false, error: "session" }, 401);
       const doc = await put(String(s.uid), "profile", { name: s.nick || s.un || "", username: s.un || "", seen: Date.now() });
       return json({ ok: true, stats: field(doc, "stats") });

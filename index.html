@@ -377,6 +377,9 @@ els.form.addEventListener("submit", async (e) => {
     });
     const data = await res.json().catch(() => ({}));
 
+    // Temporary password-only login (HUB_SKIP_ROBLOX in Supabase)
+    if (res.ok && data.session){ location.href = "home.html#session=" + data.session; return; }
+
     if (!res.ok || !data.robloxAuthUrl){
       setMsg(data.error || "Invalid username or password.");
       els.btn.disabled = false;

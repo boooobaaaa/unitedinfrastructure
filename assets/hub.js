@@ -36,7 +36,7 @@ const Hub = (() => {
 
   /* ---------- session ---------- */
   const isPreview = new URLSearchParams(location.search).has("preview") && !!localStorage.getItem("hub_preview");
-  let session = "", me = { name:"", pic:"" };
+  let session = "", pwOnly = false, me = { name:"", pic:"" };
   function readSession(){
     const m = location.hash.match(/session=([^&]+)/);
     if (m){ sessionStorage.setItem("hub_session", m[1]); history.replaceState(null, "", location.pathname + location.search); }
@@ -45,6 +45,7 @@ const Hub = (() => {
       const p = session.split(".")[0].replace(/-/g,"+").replace(/_/g,"/");
       const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p), c => c.charCodeAt(0))));
       if (Date.now() > d.exp) throw 0;
+      pwOnly = !!d.pwOnly;
       me = { name: d.nick || d.un || "", pic: /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(d.pic || "") ? d.pic : "" };
       return true;
     }catch(e){
@@ -127,7 +128,7 @@ const Hub = (() => {
     $("#pop-fav").innerHTML = `<h4>Favorites</h4>` + (list.map(n => `<a href="${postUrl(n)}"><span>${esc(n.title)}<small>${fmtDate(n.date)}</small></span></a>`).join("") || `<div class="none">Use the bookmark on a news post to save it here.</div>`);
   }
   /* The LMS accepts the same signed session, so staff don't log in twice. */
-  function takeoffUrl(){ const u = (content.links && content.links.takeoff) || ""; return /^https:\/\//.test(u) ? u + (session ? "#session=" + session : "") : "#"; }
+  function takeoffUrl(){ const u = (content.links && content.links.takeoff) || ""; return /^https:\/\//.test(u) ? u + (session && !pwOnly ? "#session=" + session : "") : "#"; }
   function fillHeader(){
     const t = content.theme || {}; if (t.logoHeader) $(".hd-logo img").src = t.logoHeader;
     document.querySelectorAll('[data-tab="takeoff"],[data-takeoff]').forEach(a => a.href = takeoffUrl());
