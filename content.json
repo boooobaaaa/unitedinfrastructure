@@ -79,5 +79,40 @@
       "alt": "",
       "body": "This is a sample post."
     }
-  ]
+  ],
+  "home": {
+    "text": {},
+    "quick": [
+      {
+        "id": "q1",
+        "label": "Fantasy Flights",
+        "icon": "snowflake",
+        "link": ""
+      },
+      {
+        "id": "q2",
+        "label": "Starlink Tracker",
+        "icon": "star",
+        "link": ""
+      },
+      {
+        "id": "q3",
+        "label": "Years Of United",
+        "icon": "hundred",
+        "link": ""
+      },
+      {
+        "id": "q4",
+        "label": "Our Next Phase Of Growth",
+        "icon": "plane",
+        "link": ""
+      },
+      {
+        "id": "q5",
+        "label": "Log Your Hours Online",
+        "icon": "hours",
+        "link": ""
+      }
+    ]
+  }
 }
