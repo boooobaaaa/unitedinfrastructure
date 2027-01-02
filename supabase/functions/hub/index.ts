@@ -67,6 +67,16 @@ async function open(token: string, k = APP_SECRET): Promise<any | null> {
   try { return JSON.parse(unb64(p)); } catch { return null; }
 }
 
+// Public display name + headshot. If Roblox is slow or down, login still works with the username.
+async function robloxProfile(uid: string): Promise<{ name: string; pic: string }> {
+  const get = (u: string) => fetch(u, { signal: AbortSignal.timeout(4000) }).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
+  const [u, t] = await Promise.all([
+    get(`https://users.roblox.com/v1/users/${encodeURIComponent(uid)}`),
+    get(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${encodeURIComponent(uid)}&size=150x150&format=Png&isCircular=false`),
+  ]);
+  return { name: String(u.displayName || ""), pic: String(t.data?.[0]?.imageUrl || "") };
+}
+
 // ---------- login, step 1: username + password ----------
 async function login(username: unknown, password: unknown): Promise<Response> {
   if (!username || !password) return json({ error: "Missing credentials" }, 400);
@@ -77,7 +87,8 @@ async function login(username: unknown, password: unknown): Promise<Response> {
   if (!row || String(row.Password) !== String(password)) return json({ error: "Invalid username or password." }, 401);
 
   if (SKIP_ROBLOX.includes(String(row.Username).toLowerCase())) {
-    return json({ session: await seal({ uid: String(row.UserID), un: row.Username, nick: row.Username, pwOnly: 1, exp: Date.now() + 1000 * 60 * 60 * 8 }, SKIP_KEY) });
+    const who = await robloxProfile(String(row.UserID));
+    return json({ session: await seal({ uid: String(row.UserID), un: row.Username, nick: who.name || row.Username, pic: who.pic, pwOnly: 1, exp: Date.now() + 1000 * 60 * 60 * 8 }, SKIP_KEY) });
   }
 
   const a = new URL("https://apis.roblox.com/oauth/v1/authorize");

@@ -145,6 +145,11 @@
   .block textarea{ height:150px; padding:10px 12px; line-height:1.5; resize:vertical; }
   .block input:focus,.block textarea:focus{ border-color:var(--accent); }
   .block label,.lab{ font-size:13px; font-weight:600; display:block; margin-bottom:6px; }
+  .secret{ -webkit-text-security:disc; text-security:disc; }
+  *{ scrollbar-width:thin; scrollbar-color:#b5bdd0 transparent; }
+  .quick{ display:grid; grid-template-columns:44px 190px 1fr 1fr auto; gap:10px; align-items:center; margin-bottom:10px; }
+  .quick .ic{ height:42px; border-radius:8px; background:#dfe9fd; color:#0b1560; display:flex; align-items:center; justify-content:center; } .quick .ic svg{ height:22px; max-width:36px; }
+  .quick .mv{ display:flex; gap:6px; } .quick .mv button{ width:38px; height:38px; border:none; border-radius:7px; background:#eef0f4; cursor:pointer; font-size:15px; } .quick .mv .x{ background:#fde8e8; color:#c0392b; } .quick .mv button:disabled{ opacity:.35; cursor:default; }
   .tabs button:hover{ border-color:var(--accent); }
   .post{ border:1px solid var(--line); border-radius:12px; margin-bottom:12px; }
   .post-hd{ display:flex; align-items:center; gap:14px; padding:12px 14px; cursor:pointer; }
@@ -163,11 +168,11 @@
   .cal button{ border:none; background:none; font-family:inherit; font-size:13px; cursor:pointer; border-radius:7px; height:32px; min-width:32px; color:var(--ink); }
   .cal button:hover{ background:#e8effd; } .cal .on{ background:var(--accent) !important; color:#fff; }
   .cal-g{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; } .cal-g span{ font-size:11px; color:var(--muted); padding:4px 0; }
-  .ops{ display:grid; grid-template-columns:190px 1fr 1fr; gap:12px 16px; align-items:center; } .ops .lab{ margin:0; }
+  .ops{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px 16px; align-items:center; } .ops .lab{ margin:0; }
   .ptbl input{ width:100px !important; height:36px !important; } .ptbl td{ vertical-align:middle; } .tw{ overflow:auto; }
   .imgbox{ background-size:contain; background-repeat:no-repeat; background-color:#3a3d45; color:#fff; } .post .imgbox{ background-size:cover; background-color:#f7f8fa; color:#8a919c; }
   .topbar .save:disabled{ opacity:.6; cursor:progress; } .topbar .msg{ text-align:right; }
-  @media (max-width:800px){ .post-bd,.ops,.two{ grid-template-columns:1fr; } .topbar{ height:auto; flex-wrap:wrap; gap:8px; padding:10px 16px; } }
+  @media (max-width:800px){ .post-bd,.ops,.two,.quick{ grid-template-columns:1fr; } .topbar{ height:auto; flex-wrap:wrap; gap:8px; padding:10px 16px; } }
 </style>
 </head>
 <body>
@@ -177,7 +182,7 @@
       <h1>Admin Console</h1>
       <p>Restricted area. Enter the admin password to continue.</p>
       <label for="pw">Admin Password</label>
-      <input id="pw" type="password" autocomplete="off">
+      <input id="pw" type="text" class="secret" spellcheck="false" autocapitalize="off" autocomplete="off">
       <button id="enter">Enter</button>
       <div class="err" id="err" role="alert"></div>
     </div>
@@ -191,7 +196,7 @@
         <button class="ghost" id="preview">Preview</button>
         <button class="ghost" id="download">Download</button>
         <button class="save" id="publish">Save &amp; Publish</button>
-        <a href="home.html">← Home</a>
+        <a href="home.html" id="goHome">← Home</a>
       </div>
     </header>
     <div class="wrap">
@@ -199,7 +204,8 @@
         <button class="on" data-t="news">News</button>
         <button data-t="ops">Operational Stats</button>
         <button data-t="staff">Staff Stats</button>
-        <button data-t="design">Design</button>
+        <button data-t="quick">Quick Buttons</button>
+        <button data-t="design">Design &amp; Text</button>
         <button data-t="publish">Publishing &amp; Settings</button>
       </div>
 
@@ -228,27 +234,35 @@
         <div class="tw" id="staffTable" style="margin-top:10px"></div>
       </div></div>
 
+      <div class="panel" id="p-quick"><div class="block">
+        <h3>Quick Buttons</h3>
+        <div id="quickRows"></div>
+        <div class="acts"><button class="btn ghost" id="addQuick">+ Add Button</button></div>
+        <div class="hint">Leave the link empty to keep a button static. Links start with https:// or name a page on this site, like travel.html.</div>
+      </div></div>
+
       <div class="panel" id="p-design">
+        <div class="block"><h3>Home Page Text</h3><div class="two" id="texts"></div><div class="hint">Empty a box to go back to the original wording. Stat names for the Operational Snapshot are in Operational Stats.</div></div>
         <div class="block"><h3>Logos &amp; Images</h3><div class="imgrow" id="imgs"></div></div>
         <div class="block"><h3>Text &amp; Links</h3>
-          <div class="field"><label for="tCopyright">Copyright</label><input type="text" id="tCopyright" style="max-width:520px"></div>
-          <div class="field"><label for="tTakeoff">TakeOff Tab Link</label><input type="text" id="tTakeoff" style="max-width:520px"></div>
+          <div class="field"><label for="tCopyright">Copyright</label><input type="text" autocomplete="off" id="tCopyright" style="max-width:520px"></div>
+          <div class="field"><label for="tTakeoff">TakeOff Tab Link</label><input type="text" autocomplete="off" id="tTakeoff" style="max-width:520px"></div>
         </div>
       </div>
 
       <div class="panel" id="p-publish">
         <div class="block"><h3>Publish Directly To GitHub</h3>
-          <div class="field"><label for="ghToken">GitHub Token</label><input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" style="max-width:420px"></div>
+          <div class="field"><label for="ghToken">GitHub Token</label><input type="text" class="secret" spellcheck="false" autocapitalize="off" id="ghToken" placeholder="github_pat_..." autocomplete="off" style="max-width:420px"></div>
           <div class="row">
-            <div class="field"><label for="ghOwner">Owner</label><input type="text" id="ghOwner" style="width:200px"></div>
-            <div class="field"><label for="ghRepo">Repo</label><input type="text" id="ghRepo" style="width:200px"></div>
-            <div class="field"><label for="ghBranch">Branch</label><input type="text" id="ghBranch" style="width:200px"></div>
+            <div class="field"><label for="ghOwner">Owner</label><input type="text" autocomplete="off" id="ghOwner" style="width:200px"></div>
+            <div class="field"><label for="ghRepo">Repo</label><input type="text" autocomplete="off" id="ghRepo" style="width:200px"></div>
+            <div class="field"><label for="ghBranch">Branch</label><input type="text" autocomplete="off" id="ghBranch" style="width:200px"></div>
           </div>
           <div class="hint">Create a <strong>fine-grained personal access token</strong> with <strong>Contents: Read and write</strong> on just this site's repo. It's saved only in this browser.</div>
         </div>
         <div class="block"><h3>Change Admin Password</h3>
-          <div class="field"><label for="np1">New Password</label><input type="password" id="np1" autocomplete="new-password" style="max-width:320px"></div>
-          <div class="field"><label for="np2">Confirm New Password</label><input type="password" id="np2" autocomplete="new-password" style="max-width:320px"></div>
+          <div class="field"><label for="np1">New Password</label><input type="text" class="secret" spellcheck="false" autocapitalize="off" id="np1" autocomplete="off" style="max-width:320px"></div>
+          <div class="field"><label for="np2">Confirm New Password</label><input type="text" class="secret" spellcheck="false" autocapitalize="off" id="np2" autocomplete="off" style="max-width:320px"></div>
           <button class="btn" id="changePw">Change Password</button>
           <div class="hint">This only changes the Staff Hub password, not the LMS one.</div>
         </div>
@@ -270,6 +284,7 @@
   </div></div>
 
 <script src="assets/cropper.min.js"></script>
+<script src="assets/home-defaults.js"></script>
 <script>
 const API = "https://mhnzmjprbktbijjrwfnj.supabase.co/functions/v1/hub";
 const $ = id => document.getElementById(id);
@@ -277,6 +292,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, "0")).join("");
 const OPS = [["onTime","On-Time Percentage","e.g. 92.4"],["delay","Delay Percentage","e.g. 7.6"],["route","Most Used Route","e.g. ORD–DEN"],["aircraft","Most Used Aircraft","e.g. 737 MAX 9"],["flights","Flights Completed","e.g. 48"]];
 const IMGS = [["logoHeader","Header Logo"],["logoLogin","Login Logo"],["allianceLogo","Alliance Logo"],["logoVerify","Verification Logo"],["hero","Login Background"]];
+let saved = ""; /* content as last loaded or published */
 let content = null, baseSha = null, baseText = "", opened = null;
 
 /* ---------- messages + themed popup ---------- */
@@ -312,10 +328,11 @@ async function ghWrite(path, base64, message, sha){
 
 /* ---------- password gate ---------- */
 let pwHash = null;
-fetch("security.json", { cache:"no-store" }).then(r => r.json()).then(s => pwHash = s.pwHash).catch(() => {});
+fetch("security.json", { cache:"no-store" }).then(r => r.json()).then(s => { pwHash = s.pwHash; if (sessionStorage.getItem("hub_console") === pwHash) login(); }).catch(() => {});  /* stays unlocked until this tab closes */
 async function login(){
+  const typed = $("pw").value;
   if (!pwHash){ $("err").textContent = "Couldn't load security.json. Refresh and try again."; return; }
-  if (await sha256($("pw").value) !== pwHash){ $("err").textContent = "Wrong password."; return; }
+  if (sessionStorage.getItem("hub_console") !== pwHash){ if (await sha256(typed) !== pwHash){ $("err").textContent = "Wrong password."; return; } sessionStorage.setItem("hub_console", pwHash); }
   $("err").textContent = "";
   try{
     let text = null;
@@ -325,7 +342,8 @@ async function login(){
   }catch(e){ $("err").textContent = "Couldn't load content.json. Refresh and try again."; return; }
   content.theme ||= {}; content.links ||= {}; content.news ||= []; content.ops ||= {}; content.ops.stats ||= {}; OPS.forEach(o => content.ops.stats[o[0]] ||= { value:"", note:"" });
   $("gate").style.display = "none"; $("app").style.display = "block";
-  drawPosts(); drawOps(); drawDesign();
+  content.home ||= {}; content.home.text ||= {}; content.home.quick ||= structuredClone(HOME.quick);
+  saved = JSON.stringify(content); drawPosts(); drawOps(); drawQuick(); drawDesign();
   const h = location.hash.slice(1); if (document.querySelector(`.tabs [data-t="${CSS.escape(h)}"]`)) tab(h);
 }
 $("enter").onclick = login; $("pw").onkeydown = e => { if (e.key === "Enter") login(); };
@@ -368,10 +386,10 @@ function drawPosts(){
     <div class="post-hd"><span class="chev">▸</span><span class="th" ${bg(n.image)}></span><span class="tt"><b>${esc(n.title) || "Untitled"}</b><small>${when(n)}</small></span><button class="del">Delete</button></div>
     ${n.id === opened ? `<div class="post-bd"><div><div class="imgbox" data-img ${bg(n.image)}>${n.image ? "" : "Click To Upload"}</div>
       <div class="imgacts"><button data-img>${n.image ? "Replace" : "Upload"}</button>${n.image ? `<button data-crop>Adjust</button><button class="remove" data-noimg>Remove</button>` : ""}</div></div>
-      <div class="stack"><div><label>Title</label><input type="text" data-k="title" maxlength="140" value="${esc(n.title)}"></div>
+      <div class="stack"><div><label>Title</label><input type="text" autocomplete="off" data-k="title" maxlength="140" value="${esc(n.title)}"></div>
       <div class="two"><div><span class="lab">Date</span><div class="dp"></div></div><div><span class="lab">Time</span><div class="tm"></div></div></div>
       <div><label>Story</label><textarea data-k="body" placeholder="Leave a blank line between paragraphs.">${esc(n.body)}</textarea></div>
-      <div><label>Photo Description</label><input type="text" data-k="alt" value="${esc(n.alt)}" placeholder="Read aloud by screen readers"></div></div></div>` : ""}</div>`).join("") || `<div class="hint">No news yet.</div>`;
+      <div><label>Photo Description</label><input type="text" autocomplete="off" data-k="alt" value="${esc(n.alt)}" placeholder="Read aloud by screen readers"></div></div></div>` : ""}</div>`).join("") || `<div class="hint">No news yet.</div>`;
   const el = $("posts").querySelector(".post.open"); if (!el) return; const n = post(opened), [d, t] = n.date.split("T");
   datepick(el.querySelector(".dp"), d, v => { n.date = v + "T" + n.date.split("T")[1]; el.querySelector("small").textContent = when(n); });
   dropdown(el.querySelector(".tm"), TIMES, t, v => { n.date = n.date.split("T")[0] + "T" + v; el.querySelector("small").textContent = when(n); });
@@ -392,7 +410,7 @@ $("addPost").onclick = () => { const d = new Date(); const id = "n" + Date.now()
 function drawOps(){
   const o = content.ops; datepick(document.querySelector('[data-dp="ops"]'), o.asOf, v => o.asOf = v);
   dropdown($("period"), [["MTD","Month To Date (MTD)"],["YTD","Year To Date (YTD)"],["","No Label"]], o.period ?? "MTD", v => o.period = v);
-  $("opsRows").innerHTML = `<span></span><span class="lab">Value</span><span class="lab">Note</span>` + OPS.map(([k, l, ph]) => `<span class="lab">${l}</span><input type="text" aria-label="${l}" data-o="${k}" data-f="value" maxlength="14" placeholder="${ph}" value="${esc(o.stats[k].value)}"><input type="text" aria-label="${l} Note" data-o="${k}" data-f="note" maxlength="28" value="${esc(o.stats[k].note)}">`).join("");
+  $("opsRows").innerHTML = `<span class="lab">Name</span><span class="lab">Value</span><span class="lab">Note</span>` + OPS.map(([k, l, ph]) => `<input type="text" autocomplete="off" aria-label="${l} Name" data-o="${k}" data-f="label" maxlength="22" placeholder="${l}" value="${esc(o.stats[k].label || l)}"><input type="text" autocomplete="off" aria-label="${l}" data-o="${k}" data-f="value" maxlength="14" placeholder="${ph}" value="${esc(o.stats[k].value)}"><input type="text" autocomplete="off" aria-label="${l} Note" data-o="${k}" data-f="note" maxlength="28" value="${esc(o.stats[k].note)}">`).join("");
 }
 $("opsRows").oninput = e => { content.ops.stats[e.target.dataset.o][e.target.dataset.f] = e.target.value.trim(); if (!content.ops.asOf){ content.ops.asOf = ymd(new Date()); datepick(document.querySelector('[data-dp="ops"]'), content.ops.asOf, v => content.ops.asOf = v); } };
 
@@ -409,7 +427,7 @@ async function loadStaff(){
 }
 function drawStaff(){
   staff.sort((a, b) => String(a.name || "~").localeCompare(String(b.name || "~")));
-  $("staffTable").innerHTML = staff.length ? `<table class="ptbl"><thead><tr><th>Staff Member</th>${COLS.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${staff.map(s => `<tr data-u="${esc(s.uid)}"><td><strong>${esc(s.name || "Not Logged In Yet")}</strong><div class="sub">${esc(s.uid)}</div></td>${COLS.map(c => `<td><input type="text" inputmode="decimal" aria-label="${c[1]}" data-c="${c[0]}" value="${esc((s.stats || {})[c[0]] ?? "")}"></td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+  $("staffTable").innerHTML = staff.length ? `<table class="ptbl"><thead><tr><th>Staff Member</th>${COLS.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${staff.map(s => `<tr data-u="${esc(s.uid)}"><td><strong>${esc(s.name || "Not Logged In Yet")}</strong><div class="sub">${esc(s.uid)}</div></td>${COLS.map(c => `<td><input type="text" autocomplete="off" inputmode="decimal" aria-label="${c[1]}" data-c="${c[0]}" value="${esc((s.stats || {})[c[0]] ?? "")}"></td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
 }
 $("staffTable").oninput = e => { const u = e.target.closest("tr").dataset.u, s = staff.find(x => x.uid === u); (s.stats ||= {})[e.target.dataset.c] = e.target.value.trim(); changed.add(u); $("staffMsg").textContent = "Unsaved changes."; };
 $("saveStaff").onclick = async e => {
@@ -423,8 +441,26 @@ $("saveStaff").onclick = async e => {
 $("refreshStaff").onclick = loadStaff;
 $("addStaff").onclick = async () => { if (!staff){ await loadStaff(); if (!staff) return; } const u = await ask("Roblox User ID", "Add", true); if (u == null) return; if (!/^\d{1,20}$/.test(u)){ $("staffMsg").textContent = "A Roblox user ID is a number, like 12345678."; return; } if (!staff.some(s => s.uid === u)) staff.push({ uid: u, stats:{} }); drawStaff(); document.querySelector(`tr[data-u="${u}"] input`).focus(); };
 
+/* ---------- quick buttons ---------- */
+function drawQuick(){
+  const q = content.home.quick;
+  $("quickRows").innerHTML = q.map((b, i) => `<div class="quick" data-i="${i}"><span class="ic">${HOME.icons[b.icon] || ""}</span><div class="icp"></div>
+    <input type="text" autocomplete="off" aria-label="Button Name" data-q="label" maxlength="40" placeholder="Button Name" value="${esc(b.label)}"><input type="text" autocomplete="off" aria-label="Link" data-q="link" placeholder="Link (Optional)" value="${esc(b.link)}">
+    <div class="mv"><button data-mv="-1" aria-label="Move Left" ${i ? "" : "disabled"}>↑</button><button data-mv="1" aria-label="Move Right" ${i < q.length - 1 ? "" : "disabled"}>↓</button><button class="x" data-rm aria-label="Delete">×</button></div></div>`).join("") || `<div class="hint" style="margin-bottom:12px">No buttons. The row is hidden on the home page.</div>`;
+  document.querySelectorAll("#quickRows .quick").forEach((el, i) => dropdown(el.querySelector(".icp"), Object.entries(HOME.iconNames), q[i].icon, v => { q[i].icon = v; el.querySelector(".ic").innerHTML = HOME.icons[v]; }));
+}
+$("quickRows").oninput = e => { const k = e.target.dataset.q; if (k) content.home.quick[e.target.closest(".quick").dataset.i][k] = e.target.value.trim(); };
+$("quickRows").onclick = async e => { const r = e.target.closest(".quick"); if (!r) return; const i = +r.dataset.i, q = content.home.quick, d = e.target.dataset;
+  if (d.mv){ const j = i + +d.mv; [q[i], q[j]] = [q[j], q[i]]; drawQuick(); }
+  if ("rm" in d && await ask(`Delete "${q[i].label || "Untitled"}"?`, "Delete")){ q.splice(i, 1); drawQuick(); } };
+$("addQuick").onclick = () => { content.home.quick.push({ id:"q" + Date.now().toString(36), label:"", icon:"plane", link:"" }); drawQuick(); $("quickRows").lastElementChild.querySelector('[data-q="label"]').focus(); };
+$("goHome").onclick = async e => { if (JSON.stringify(content) === saved) return; e.preventDefault(); if (await ask("You have changes you haven't published. Leave anyway?", "Leave")) location.href = "home.html"; };
+
 /* ---------- design ---------- */
+const TEXTS = [["personal","Personal Snapshot Title"],["ops","Operational Snapshot Title"],["shifts","Shifts Card Name"],["hours","Hours Card Name"],["personalTip","Personal Snapshot Info Bubble"],["allNews","All News Button"]];
+$("texts").oninput = e => { const k = e.target.dataset.x; if (k) content.home.text[k] = e.target.value.trim(); };
 function drawDesign(){
+  $("texts").innerHTML = TEXTS.map(([k, l]) => `<div><label>${l}</label><input type="text" autocomplete="off" aria-label="${l}" data-x="${k}" maxlength="120" placeholder="${esc(HOME.text[k])}" value="${esc(HOME.t(content, k))}"></div>`).join("");
   $("imgs").innerHTML = IMGS.map(([k, l]) => `<div class="imgcell"><h4>${l}</h4><div class="imgbox" data-i="${k}" ${bg(content.theme[k])}>${content.theme[k] ? "" : "Click To Upload"}</div><div class="imgacts"><button data-i="${k}">Replace</button><button class="remove" data-r="${k}">Remove</button></div></div>`).join("");
   $("tCopyright").value = content.theme.copyright || ""; $("tTakeoff").value = content.links.takeoff || "";
 }
@@ -448,20 +484,21 @@ $("preview").onclick = () => { try{ localStorage.setItem("hub_preview", JSON.str
 $("download").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type:"application/json" })); a.download = "content.json"; a.click(); };
 $("publish").onclick = async () => {
   if (!token() || !$("ghRepo").value.trim()){ tab("publish"); flash("Add your GitHub token and repo first", false); return; }
+  const badLink = content.home.quick.find(q => (q.link && !HOME.link(q.link)) || !q.label); if (badLink){ tab("quick"); flash(badLink.label ? `Check the link on "${badLink.label}"` : "Give every quick button a name", false); return; }
   const b = $("publish"); b.disabled = true; flash("Publishing…", true, true);
   try{
     if (!baseSha){ const now = await ghRead("content.json"); if (now && JSON.stringify(JSON.parse(now.text)) !== baseText) throw new Error("The live version changed. Refresh the Console to get it"); baseSha = now && now.sha; }
     /* new photos become real files, so content.json stays small and the home page loads fast */
     const up = async (o, k, dir, name) => { const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(o[k] || ""); if (!m) return; const p = `assets/${dir}/${name}-${Date.now().toString(36)}.${m[1] === "png" ? "png" : "jpg"}`; await ghWrite(p, m[2], "Upload photo via Staff Hub console"); fresh[p] = o[k]; o[k] = p; };
     for (const n of content.news) await up(n, "image", "news", n.id); for (const [k] of IMGS) await up(content.theme, k, "img", k);
-    baseSha = await ghWrite("content.json", b64(JSON.stringify(content, null, 2)), "Update content.json via Staff Hub console", baseSha); baseText = JSON.stringify(content);
+    baseSha = await ghWrite("content.json", b64(JSON.stringify(content, null, 2)), "Update content.json via Staff Hub console", baseSha); baseText = saved = JSON.stringify(content); drawPosts(); drawDesign();
     flash("Published ✓ live in about a minute");
   }catch(e){ flash("Not published: " + e.message + ".", false); }
   b.disabled = false;
 };
 $("changePw").onclick = async () => {
   const a = $("np1").value; if (a.length < 6) return flash("Use 6 or more characters", false); if (a !== $("np2").value) return flash("Those passwords don't match", false); if (!token()) return flash("Add your GitHub token first", false);
-  try{ const h = await sha256(a), f = await ghRead("security.json"); await ghWrite("security.json", b64(JSON.stringify({ pwHash: h }, null, 2)), "Change Staff Hub admin password", f && f.sha); pwHash = h; $("np1").value = $("np2").value = ""; flash("Password changed ✓ live in about a minute"); }
+  try{ const h = await sha256(a), f = await ghRead("security.json"); await ghWrite("security.json", b64(JSON.stringify({ pwHash: h }, null, 2)), "Change Staff Hub admin password", f && f.sha); pwHash = h; sessionStorage.setItem("hub_console", h); $("np1").value = $("np2").value = ""; flash("Password changed ✓ live in about a minute"); }
   catch(e){ flash("Not changed: " + e.message + ".", false); }
 };
 </script>

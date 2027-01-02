@@ -14,6 +14,7 @@ button{ font:inherit; color:inherit; background:none; border:none; cursor:pointe
 :focus-visible{ outline:3px solid var(--blue-2); outline-offset:2px; }
 .wrap{ width:min(70.5rem, 100% - 2.4rem); margin:0 auto; }
 main{ flex:1 0 auto; }
+*{ scrollbar-width:thin; scrollbar-color:#9aa6c4 transparent; }
 [hidden]{ display:none !important; }
 
 /* ---------- header ---------- */
@@ -34,7 +35,10 @@ main{ flex:1 0 auto; }
 .hd-btn .x{ width:1.15rem; height:1.15rem; }
 .avatar{ width:1.65rem; height:1.65rem; border-radius:50%; background:#d9d9d9; overflow:hidden; flex:0 0 auto; }
 .avatar svg,.avatar img{ width:100%; height:100%; display:block; }
-.me-name{ margin-left:.6rem; max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.me-name{ max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.me-btn .caret{ width:.7rem; height:.38rem; margin-left:-.05rem; }
+.pop .who{ padding:.55rem .7rem .6rem; border-bottom:1px solid #e3e3e3; margin-bottom:.35rem; font-weight:700; } .pop .who small{ font-weight:400; }
+.pop svg{ width:1.15rem; height:1.15rem; color:var(--blue); flex:0 0 auto; }
 .dot{ position:absolute; width:.55rem; height:.55rem; border-radius:50%; background:#f5a623; }
 .nav{ height:4.1rem; display:flex; align-items:center; justify-content:space-between; }
 .tabs{ display:flex; align-items:center; gap:1.55rem; }
@@ -103,6 +107,7 @@ main{ flex:1 0 auto; }
 .chips.fits .chips-view{ -webkit-mask-image:none; mask-image:none; }
 .chips-row{ display:flex; gap:.75rem; width:max-content; }
 .chip{ display:flex; align-items:center; gap:.6rem; height:3.1rem; padding:0 1.2rem; background:var(--chip); border-radius:.7rem; color:var(--blue); font-size:1.05rem; letter-spacing:.025em; white-space:nowrap; cursor:default; }
+a.chip{ cursor:pointer; transition:background .15s; } a.chip:hover{ background:#c9dafc; }
 .chip span{ text-decoration:underline; text-underline-offset:.15em; text-decoration-thickness:1px; }
 .chip svg{ height:1.55rem; width:auto; color:var(--navy); display:block; }
 .chip svg.hundred{ height:1.1rem; color:var(--blue); }

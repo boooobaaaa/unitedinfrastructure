@@ -46,7 +46,7 @@ const Hub = (() => {
       const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p), c => c.charCodeAt(0))));
       if (Date.now() > d.exp) throw 0;
       pwOnly = !!d.pwOnly;
-      me = { name: d.nick || d.un || "", pic: /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(d.pic || "") ? d.pic : "" };
+      me = { name: d.nick || d.un || "", user: d.un || "", pic: /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(d.pic || "") ? d.pic : "" };
       return true;
     }catch(e){
       const had = !!session; session = ""; sessionStorage.removeItem("hub_session");
@@ -87,7 +87,8 @@ const Hub = (() => {
           <div><button class="hd-btn" data-pop="wx" aria-label="Weather"><span id="wxIcon">${ICON.partly}</span><span id="wxText"></span>${ICON.caret}</button>
             <div class="pop" id="pop-wx"><h4>Weather</h4>${Object.keys(AIRPORTS).map(k => `<button class="opt" data-air="${k}"><b>${k}</b>${AIRPORTS[k][0]}</button>`).join("")}</div></div>
           <div><button class="hd-btn" data-pop="bell" aria-label="Notifications">${ICON.bell}<i class="dot" id="bellDot" style="right:-.15rem;top:-.1rem" hidden></i></button><div class="pop" id="pop-bell" style="min-width:18rem"></div></div>
-          <div><span class="avatar">${me.pic ? `<img src="${esc(me.pic)}" alt="">` : ICON.person}</span><span class="me-name">${esc(me.name)}</span></div>
+          <div><button class="hd-btn me-btn" data-pop="me" aria-label="Your Menu"><span class="avatar">${me.pic ? `<img src="${esc(me.pic)}" alt="">` : ICON.person}</span><span class="me-name">${esc(me.name)}</span>${ICON.caret}</button>
+            <div class="pop" id="pop-me"><div class="who">${esc(me.name)}${me.user ? `<small>@${esc(me.user)}</small>` : ""}</div><a href="admin.html">${ICON.gear}Console</a></div></div>
           <div><button class="hd-btn" id="logout">Log Out ${ICON.x}</button></div>
         </div>
       </div>
